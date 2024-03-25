@@ -41,7 +41,7 @@ Stencil computations are well-suited for High-Performance Computing(HPC) environ
 - **`@param [in] n_max`**: Max column index
   - Specifies the maximum allowable column index or the total number of columns/data segments being processed across all processes. It's used to ensure that the process does not attempt to access or update data beyond the allocated range.
 
-# CORE_copydata_stencil_1D Function
+## CORE_copydata_stencil_1D Function
 
 This function is designed for handling ghost region data in 1D Stencil computations. Its primary goal is to copy the boundary data from the left and right neighboring data blocks into the current processing unit's data block in a parallel computing environment. This facilitates the calculation of boundary elements.
 
