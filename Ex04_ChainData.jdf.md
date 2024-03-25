@@ -15,7 +15,7 @@
 * If the current task is the first in the sequence (`k == 0`), it reads its corresponding data item from the `mydata` data collection. This generally means the task needs to initialize or read data from a global data source.
 * If it is not the first task (i.e., `k > 0`), then the current task will read the data `A` processed by the previous task (`Task(k-1)`). This indicates that all tasks, except the first one, depend on the output of their preceding task.
 
-## Writing (->):
+**Writing (->):**
 * `(k == NB) ? mydata( k ) : A Task( k+1 )`
 * If the current task is the last one in the sequence (`k == NB`), it writes the processed data `A` back to the corresponding position in the `mydata` data collection. This usually signifies the end of the task processing, possibly requiring finalization or saving of the processed results.
 * If it is not the last task (i.e., `k < NB`), the output of the current task will be passed as input to the next task (`Task(k+1)`). This indicates that the output of each task (except for the last one) becomes the input for the subsequent task.
