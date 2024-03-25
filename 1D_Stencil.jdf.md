@@ -4,8 +4,6 @@ In 1D Stencil computation, the principle involves iterative updates on a one-dim
 ## The Purpose of 1D Stencil:
 Stencil computations are well-suited for High-Performance Computing(HPC) environments primarily due to their inherent high parallelism and capability to handle large datasets. The purpose of applying stencil computations in HPC is to accelerate complex scientific, engineering, and data analysis tasks, enabling the processing and simulation of practical problems within a reasonable timeframe.
 
-Certainly, here's the parameter definition formatted for clarity:
-
 ### Definition of Parameters:
 
 - **`@param [out] A0`**: Output data
