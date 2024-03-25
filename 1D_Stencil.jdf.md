@@ -66,7 +66,7 @@ This function is designed for handling ghost region data in 1D Stencil computati
 **Copying `AR` to `A0`’s right ghost region**
 - `AR` is a pointer that points to the first data in the array. `AR + disp_AR` points to the data we need to copy to `A0`.
 
-### Code Overview
+### Initialize variables
 
 - **`descA`**: Represents a descriptor for a tiled matrix, where `lmt` indicates the number of blocks in the row direction, and `lnt` indicates the number of blocks in the column direction. Here, `descA` is a pointer to a `parsec_tiled_matrix_t` type, which is used in PaRSEC to describe a distributed matrix.
 
@@ -82,6 +82,50 @@ This function is designed for handling ghost region data in 1D Stencil computati
 
 - **`rank_L` and `rank_R`**: Calculate the ranks of the left and right neighbors, respectively. The `rank_neighbor` function is used to compute based on the position of the current block and the distribution of the matrix.
 
+### Data Read Operations
+
+- **`READ AL <- (t > 0 && n > 0)? A task(t-1, n-1): NULL`**:
+  - This line defines a conditional read operation attempting to fetch data from the left neighbor (`AL`). This operation is executed only if it is not the first iteration (`t > 0`) and the current processing is not on the first column (`n > 0`).
+  - `A task(t-1, n-1)` signifies reading data from the previous timestep (`t-1`) and one column to the left (`n-1`).
+  - If the conditions are not met, i.e., it is the first iteration or the first column, this operation will not execute (returns `NULL`), as the first column has no left neighbor.
+
+- **`READ AR <- (t > 0 && n < descA->lnt-1)? A task(t-1, n+1): NULL`**:
+  - Similarly, this line attempts to read data from the right neighbor (`AR`), under the condition that it is not the first iteration and not processing the last column.
+  - `A task(t-1, n+1)` indicates reading data from the previous timestep but one column to the right (`n+1`).
+
+- **`READ A0 <- (t > 0)? A task(t-1, n): NULL`**:
+  - This operation fetches data from the same column (`n`) of the previous timestep (`t-1`) in every iteration except the first.
+  - This ensures that each timestep has the opportunity to compute based on the data from the previous step.
+
+### Data Read-Write Dependencies
+
+- **`RW A <- descA(m, n)`**:
+  - This line defines which data the current task will read-write (`RW`). `descA(m, n)` specifies the current data block to operate on.
+
+- **Data Transfer Dependencies**:
+  - `-> (t < iter)? A0 task(t+1, n)`: Indicates that upon completion of the current task, data will be passed to the task of the next timestep (`t+1`) for the same column (`n`). This is a fundamental step in the iterative process.
+  - `-> (t < iter && n > 0 )? AR task(t+1, n-1)`: If the current task is not in the last iteration and not in the first column, upon completion, data will be passed to the left column task of the next timestep.
+  - `-> (t < iter && n < descA->lnt-1)? AL task(t+1, n+1)`: Similarly, if the current task is not in the last iteration and not in the last column, upon completion, data will be passed to the right column task of the next timestep.
+
+### Body Variable Definitions and Conditions
+
+- `int nb = (n == descA->lnt-1) ? parsec_imin(descA->nb, descA->ln-(descA->lnt-1)*descA->nb): descA->nb;`
+  - This line of code defines a local variable `nb`, which represents the actual width of the data block or column being processed. This is because, at the far right of the matrix or array, the width of the last data block may not equal the width of other blocks (`descA->nb`).
+  - If `n` (the current column index being processed) equals `descA->lnt-1` (the index of the last column), `nb` is calculated using the `parsec_imin` function, which returns the smaller of two values, ensuring not to exceed the actual width of the matrix.
+  - Otherwise, `nb` equals the standard block width `descA->nb`.
+
+- `if( t > 0 ) { ... }`
+  - This conditional ensures that the block of code inside it is executed only in iterations after the first one. This is typically because some initialization operations might be required before the first iteration, which do not need to be repeated.
+
+### Core Operations
+
+- `CORE_copydata_stencil_1D(A0, AL, AR, descA->mb, descA->nb, myrank, rank_L, rank_R, R, n, descA->lnt-1);`
+  - This function call is for copying the necessary data from the ghost regions of the left and right neighbors into the current processing unit's data block. This step is key in handling boundary data dependencies in parallel Stencil computations.
+  - The passing of parameters ensures the function can access all necessary contextual information, including the position, size of the current block, information about the neighbors, and the size of the ghost region.
+
+- `CORE_stencil_1D(A, A0, weight_1D, descA->mb, nb, descA->mb, R);`
+  - This function performs the actual Stencil computation, updating the value of each element in the current data block. It utilizes multiple parameters, including the current block, ghost region data, and Stencil weights.
+  - The `nb` parameter here ensures the function can correctly handle the edge of the matrix, i.e., when the current block is the last one, which may have a different width.
 
 
 
