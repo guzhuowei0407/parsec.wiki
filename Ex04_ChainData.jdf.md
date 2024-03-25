@@ -7,7 +7,7 @@
 
 ## Data and Task Definitions
 * **Data Collection (`mydata`):** Defines a data collection, a mechanism in PaRSEC for managing and referencing data. Data collections typically contain multiple data items, each identified by a unique key (in this case, an integer `k`).
-* Tasks (Task(k)): Defines a series of tasks, each operating on a data item. The range of tasks is from 0 to `NB`, where `NB` is an integer global variable that defines the number of tasks.
+* **Tasks (Task(k)): **Defines a series of tasks, each operating on a data item. The range of tasks is from 0 to `NB`, where `NB` is an integer global variable that defines the number of tasks.
 
 ## Data Flow
 **Reading (<-):**
