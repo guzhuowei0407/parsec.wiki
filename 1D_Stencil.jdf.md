@@ -66,7 +66,7 @@ This function is designed for handling ghost region data in 1D Stencil computati
 **Copying `AR` to `A0`’s right ghost region**
 - `AR` is a pointer that points to the first data in the array. `AR + disp_AR` points to the data we need to copy to `A0`.
 
-### Initialize variables
+## Initialize variables
 
 - **`descA`**: Represents a descriptor for a tiled matrix, where `lmt` indicates the number of blocks in the row direction, and `lnt` indicates the number of blocks in the column direction. Here, `descA` is a pointer to a `parsec_tiled_matrix_t` type, which is used in PaRSEC to describe a distributed matrix.
 
