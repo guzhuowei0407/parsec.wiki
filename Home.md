@@ -9,4 +9,4 @@
 5. [Ex05_Broadcast.jdf](https://github.com/guzhuowei0407/parsec/wiki/Ex05_Broadcast.jdf)
 6. [Ex06_RAW.jdf](https://github.com/guzhuowei0407/parsec/wiki/Ex06_RAW.jdf)
 7. [Ex07_RAW_CTL.jdf](https://github.com/guzhuowei0407/parsec/wiki/Ex07_RAW_CTL.jdf)
-8. 1D_Stencil
+8. [1D_Stencil](https://github.com/guzhuowei0407/parsec/wiki/1D_Stencil.jdf)
