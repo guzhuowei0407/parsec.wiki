@@ -1,4 +1,4 @@
-# Where come to Zhuowwei's PaRsec tutorial
+# Where come to Zhuowei's PaRESC tutorial
 
 ## Samples we will go through
 
