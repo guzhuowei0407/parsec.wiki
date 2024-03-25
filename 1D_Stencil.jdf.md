@@ -49,7 +49,7 @@ This function is designed for handling ghost region data in 1D Stencil computati
 
 **Calculate the displacement of AL (`disp_AL`)**
 
-- **Condition**: If `my_rank == rank_L`, then `disp = MB * (NB - 2 * R)`.
+- **Condition**: If `my_rank == rank_L`, then `disp_AL = MB * (NB - 2 * R)`.
 - **Example**: Given an array `[A, B, C, D, E, F, G, H, I]` that can be split into three data blocks: `[A, B, C]`, `[D, E, F]`, `[G, H, I]`. To get the boundary data from the first and third block, we calculate `disp_AL` by `MB * (NB - 2 * R)`. Assuming `MB = 1`, `NB = 3`, `R = 1`, we get `1 * (3 - 2*1) = 1`. Thus, the value of `disp_AL` is `1`, indicating we only get the boundary data from adjacent blocks.
   
 - **Issue 1**: The `if` statement seems incorrect. If `my_rank == rank_L`, `disp_AL` should be `0` instead of performing the calculation.
@@ -60,5 +60,28 @@ This function is designed for handling ghost region data in 1D Stencil computati
 - `AL` is a pointer that points to the first data in the array. `AL + disp_AL` points to the data we need to copy to `A0`.
 
 **Calculate the displacement of AR (`disp_AR`)**
+
+- **Condition**: If `my_rank == rank_R`, then `disp_AR = MB * R`.
+
+**Copying `AR` to `A0`’s right ghost region**
+- `AR` is a pointer that points to the first data in the array. `AR + disp_AR` points to the data we need to copy to `A0`.
+
+### Code Overview
+
+- **`descA`**: Represents a descriptor for a tiled matrix, where `lmt` indicates the number of blocks in the row direction, and `lnt` indicates the number of blocks in the column direction. Here, `descA` is a pointer to a `parsec_tiled_matrix_t` type, which is used in PaRSEC to describe a distributed matrix.
+
+- **`iter`**: The number of iterations, indicating how many rounds of Stencil computation should be executed.
+
+- **`R`**: The radius of the ghost region, indicating how many boundary elements each data block needs to copy from its neighboring blocks for local computation.
+
+### Task Definition
+
+- **`task(t, n)`**: Defines a task where `t` varies from 0 to `iter`, representing the iteration rounds; `n` varies from 0 to `descA->lnt-1`, representing the column indices in the matrix.
+
+- **`myrank`**: The rank of the current processing unit.
+
+- **`rank_L` and `rank_R`**: Calculate the ranks of the left and right neighbors, respectively. The `rank_neighbor` function is used to compute based on the position of the current block and the distribution of the matrix.
+
+
 
 
