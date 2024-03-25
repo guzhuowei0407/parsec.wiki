@@ -41,3 +41,20 @@ Stencil computations are well-suited for High-Performance Computing(HPC) environ
 - **`@param [in] n_max`**: Max column index
   - Specifies the maximum allowable column index or the total number of columns/data segments being processed across all processes. It's used to ensure that the process does not attempt to access or update data beyond the allocated range.
 
+# CORE_copydata_stencil_1D Function
+
+This function is designed for handling ghost region data in 1D Stencil computations. Its primary goal is to copy the boundary data from the left and right neighboring data blocks into the current processing unit's data block in a parallel computing environment. This facilitates the calculation of boundary elements.
+
+## Code Logic
+
+### Calculate the displacement of AL (`disp_AL`)
+
+- **Condition**: If `my_rank == rank_L`, then `disp = MB * (NB - 2 * R)`.
+  - **Example**: Given an array `[A, B, C, D, E, F, G, H, I]` that can be split into three data blocks: `[A, B, C]`, `[D, E, F]`, `[G, H, I]`. To get the boundary data from the first and third block, we calculate `disp_AL` by `MB * (NB - 2 * R)`. Assuming `MB = 1`, `NB = 3`, `R = 1`, we get `1 * (3 - 2*1) = 1`. Thus, the value of `disp_AL` is `1`, indicating we only get the boundary data from adjacent blocks.
+  
+- **Issue 1**: The `if` statement seems incorrect. If `my_rank == rank_L`, `disp_AL` should be `0` instead of performing the calculation.
+- **Issue 2**: The calculation of `MB * (NB - 2*R)` has a limitation; if `R = 2`, the result will be negative.
+
+### Copying `AL` to `A0`’s left ghost region
+
+- `AL` is a pointer that points to the first data in the array. `AL + disp_AL` points to the data we need to copy to `A0`.
