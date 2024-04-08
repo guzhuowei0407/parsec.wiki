@@ -59,13 +59,14 @@ This function is designed for handling ghost region data in 1D Stencil computati
 - **Calculate AR boundry data position and copy to A0**: The above diagram illustrates the initial position of pointers calculated through `MB*R` (The initial pointer positions are represented by blue dots, with solid lines extending to a dashed line on the right.). After setting the data size required for memcpy to copy, it is possible to obtain the boundary data of AR, which is then copied into A0 for storage in the ghost region. 
 
 ### Calculate the Remote Data Displacement
-- **Remote Data Processing**:This setup is designed for remote data processing, where each data segment, referred to the tile, is assigned the different rank identifier (rank_ID). Adjacent tiles do not require extra communication interaction, as all data can be directly obtained from the ghost region, eliminating the need for the current tile to access data from neighboring tiles.
+- **Remote Data Processing**: This setup is designed for remote data processing, where each data segment, referred to the tile, is assigned the different rank identifier (rank_ID). Adjacent tiles do not require extra communication interaction, as all data can be directly obtained from the ghost region, eliminating the need for the current tile to access data from neighboring tiles.
+![image](https://github.com/guzhuowei0407/parsec/assets/157058428/97162323-b22a-4358-b542-375368953392)
+
 
 - **Condition1**: If `my_rank != rank_L`, then `disp_AL = 0`.
-- **Calculate disp_AL**: 
-
 - **Condition2**: If `my_rank != rank_R`, then `disp_AR = 0`.
-- **Calculate disp_AR**: 
+- **Calculate disp_AL and disp_AR**: When the rank_ID equals 2, the current tile does not need to access data from the adjacent tiles on the left or right. Instead, it can directly access AL and AR located below (here referring to the ghost region), which is why the values of disp_AL and disp_AR are 0. During each data transmission, the code below has already placed the boundary data from the left and right neighbors into the corresponding positions in the A0 memory by calculating location information. The boundary data of the corresponding size can be directly obtained using the memcpy method (from within A0), eliminating the need to calculate displacement values similar to MB*(NB-2R).
+
 
 ## Initialize variables
 
