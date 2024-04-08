@@ -47,7 +47,7 @@ This function is designed for handling ghost region data in 1D Stencil computati
 
 ## Code Logic
 
-### Calculate the local data displacement
+### Calculate the Local Data displacement
 - **Local Data Processing**:This setup is designed for local data processing, where each data segment, referred to the tile, is assigned the same rank identifier (rank_ID), which all of the rank_ID is 0 in the below graph. This implies that all the tiles are processed sequentially within a single thread. There is the communication between the current one and its neighbours. 
 ![image](https://github.com/guzhuowei0407/parsec/assets/157058428/f8aa7457-72e0-4f01-866a-1ee441a7a87a)
 
@@ -58,7 +58,14 @@ This function is designed for handling ghost region data in 1D Stencil computati
 - **Condition2**: If `my_rank == rank_R`, then `disp_AR = MB * R`.
 - **Calculate AR boundry data position and copy to A0**: The above diagram illustrates the initial position of pointers calculated through `MB*R` (The initial pointer positions are represented by blue dots, with solid lines extending to a dashed line on the right.). After setting the data size required for memcpy to copy, it is possible to obtain the boundary data of AR, which is then copied into A0 for storage in the ghost region. 
 
+### Calculate the Remote Data Displacement
+- **Remote Data Processing**:This setup is designed for remote data processing, where each data segment, referred to the tile, is assigned the different rank identifier (rank_ID). Adjacent tiles do not require extra communication interaction, as all data can be directly obtained from the ghost region, eliminating the need for the current tile to access data from neighboring tiles.
 
+- **Condition1**: If `my_rank != rank_L`, then `disp_AL = 0`.
+- **Calculate disp_AL**: 
+
+- **Condition2**: If `my_rank != rank_R`, then `disp_AR = 0`.
+- **Calculate disp_AR**: 
 
 ## Initialize variables
 
