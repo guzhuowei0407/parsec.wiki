@@ -47,13 +47,11 @@ This function is designed for handling ghost region data in 1D Stencil computati
 
 ### Code Logic
 
-**Calculate the displacement of AL (`disp_AL`)**
+**Calculate the local data displacement**
 
-- **Condition**: If `my_rank == rank_L`, then `disp_AL = MB * (NB - 2 * R)`.
-- **Example**: Given an array `[A, B, C, D, E, F, G, H, I]` that can be split into three data blocks: `[A, B, C]`, `[D, E, F]`, `[G, H, I]`. To get the boundary data from the first and third block, we calculate `disp_AL` by `MB * (NB - 2 * R)`. Assuming `MB = 1`, `NB = 3`, `R = 1`, we get `1 * (3 - 2*1) = 1`. Thus, the value of `disp_AL` is `1`, indicating we only get the boundary data from adjacent blocks.
-  
-- **Issue 1**: The `if` statement seems incorrect. If `my_rank == rank_L`, `disp_AL` should be `0` instead of performing the calculation.
-- **Issue 2**: The calculation of `MB * (NB - 2*R)` has a limitation; if `R = 2`, the result will be negative.
+- **Condition**: If `my_rank == rank_L`, then `disp_AL = MB * (NB - 2 * R)`. This setup is designed for local data processing, where each data segment, referred to the tile, is assigned the same rank identifier (rank_ID). This implies that all the tiles are processed sequentially within a single thread. There is the communication between the current one and its neighbours. 
+- **Calculate AL boundry data position and copy to A0** The above diagram illustrates the initial position of pointers calculated through `MB*(NB-2R)` (represented by the blue dots and the dashed lines extending to the right). After setting the data size required for memcpy to copy, it is possible to obtain the boundary data of AL, which is then copied into A0 for storage in the ghost region. 
+
 
 **Copying `AL` to `A0`’s left ghost region**
 
