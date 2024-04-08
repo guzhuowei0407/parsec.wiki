@@ -48,26 +48,17 @@ This function is designed for handling ghost region data in 1D Stencil computati
 ## Code Logic
 
 ### Calculate the local data displacement
-- **Local Data Processing**:This setup is designed for local data processing, where each data segment, referred to the tile, is assigned the same rank identifier (rank_ID). This implies that all the tiles are processed sequentially within a single thread. There is the communication between the current one and its neighbours. 
+- **Local Data Processing**:This setup is designed for local data processing, where each data segment, referred to the tile, is assigned the same rank identifier (rank_ID), which all of the rank_ID is 0 in the below graph. This implies that all the tiles are processed sequentially within a single thread. There is the communication between the current one and its neighbours. 
 ![image](https://github.com/guzhuowei0407/parsec/assets/157058428/f8aa7457-72e0-4f01-866a-1ee441a7a87a)
 
 
 - **Condition1**: If `my_rank == rank_L`, then `disp_AL = MB * (NB - 2 * R)`.
-- **Calculate AL boundry data position and copy to A0**: The above diagram illustrates the initial position of pointers calculated through `MB*(NB-2R)` (represented by the blue dots and the dashed lines extending to the right). After setting the data size required for memcpy to copy, it is possible to obtain the boundary data of AL, which is then copied into A0 for storage in the ghost region. 
+- **Calculate AL boundry data position and copy to A0**: The above diagram illustrates the initial position of pointers calculated through `MB*(NB-2R)` (The initial pointer positions are represented by blue dots, with dashed lines extending to a solid line on the right.). After setting the data size required for memcpy to copy, it is possible to obtain the boundary data of AL, which is then copied into A0 for storage in the ghost region. 
 
-- **Condition2**:If `my_rank == rank_R`, then `disp_AR = MB * R`.
+- **Condition2**: If `my_rank == rank_R`, then `disp_AR = MB * R`.
+- **Calculate AR boundry data position and copy to A0**: The above diagram illustrates the initial position of pointers calculated through `MB*R` (The initial pointer positions are represented by blue dots, with solid lines extending to a dashed line on the right.). After setting the data size required for memcpy to copy, it is possible to obtain the boundary data of AR, which is then copied into A0 for storage in the ghost region. 
 
 
-**Copying `AL` to `A0`’s left ghost region**
-
-- `AL` is a pointer that points to the first data in the array. `AL + disp_AL` points to the data we need to copy to `A0`.
-
-**Calculate the displacement of AR (`disp_AR`)**
-
-- **Condition**: If `my_rank == rank_R`, then `disp_AR = MB * R`.
-
-**Copying `AR` to `A0`’s right ghost region**
-- `AR` is a pointer that points to the first data in the array. `AR + disp_AR` points to the data we need to copy to `A0`.
 
 ## Initialize variables
 
